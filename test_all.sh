@@ -5,7 +5,7 @@
 
 set -e  # Exit on any error
 
-echo "🧪 Starting comprehensive test suite for imgresizer"
+echo "Starting comprehensive test suite for imgresizer"
 echo "=================================================="
 
 # Color codes for output
@@ -20,15 +20,15 @@ print_status() {
 }
 
 print_success() {
-    echo -e "${GREEN}✅ $1${NC}"
+    echo -e "${GREEN}[OK] $1${NC}"
 }
 
 print_warning() {
-    echo -e "${YELLOW}⚠️  $1${NC}"
+    echo -e "${YELLOW}[WARNING] $1${NC}"
 }
 
 print_error() {
-    echo -e "${RED}❌ $1${NC}"
+    echo -e "${RED}[ERROR] $1${NC}"
 }
 
 # 1. Code formatting and linting
@@ -137,15 +137,15 @@ fi
 
 print_success "All tests completed successfully!"
 echo ""
-echo "📊 Test Summary:"
-echo "  ✅ Unit tests"
-echo "  ✅ Integration tests"
-echo "  ✅ Property-based tests"
-echo "  ✅ Documentation tests"
-echo "  ✅ Release build"
-echo "  ✅ CLI interface"
+echo "Test Summary:"
+echo "  [OK] Unit tests"
+echo "  [OK] Integration tests"
+echo "  [OK] Property-based tests"
+echo "  [OK] Documentation tests"
+echo "  [OK] Release build"
+echo "  [OK] CLI interface"
 if [[ "$1" == "--bench" ]]; then
-    echo "  ✅ Performance benchmarks"
+    echo "  [OK] Performance benchmarks"
 fi
 echo ""
-echo "🚀 Project is ready for deployment!"
+echo "Project is ready for deployment!"

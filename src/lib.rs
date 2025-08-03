@@ -537,7 +537,7 @@ pub fn process_batch(args: &Args) -> Result<()> {
     // Check for errors
     let errors: Vec<_> = results.into_iter().filter_map(|r| r.err()).collect();
     if !errors.is_empty() {
-        eprintln!("❌ {} errors occurred during processing:", errors.len());
+        eprintln!("ERROR: {} errors occurred during processing:", errors.len());
         for error in &errors[..5.min(errors.len())] {
             // Show first 5 errors
             eprintln!("  • {}", error);
@@ -551,7 +551,7 @@ pub fn process_batch(args: &Args) -> Result<()> {
         )));
     }
 
-    println!("✅ Successfully processed {} image(s)", input_files.len());
+    println!("Successfully processed {} image(s)", input_files.len());
     Ok(())
 }
 

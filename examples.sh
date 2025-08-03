@@ -3,15 +3,15 @@
 # Enhanced Image Resizer Example Usage
 # This script demonstrates the advanced features of the image resizer
 
-echo "🖼️  Enhanced Image Resizer Examples"
-echo "===================================="
+echo "Enhanced Image Resizer Examples"
+echo "=============================="
 echo ""
 
 echo "Building the project..."
 cargo build --release
 
 echo ""
-echo "📋 Basic Examples:"
+echo "Basic Examples:"
 echo ""
 echo "1. Resize by width (maintains aspect ratio):"
 echo "   cargo run -- -i input.jpg -o output.jpg -w 800"
@@ -23,7 +23,7 @@ echo "3. Exact dimensions (no aspect ratio):"
 echo "   cargo run -- -i input.jpg -o thumbnail.jpg -w 200 -H 200 --exact"
 echo ""
 
-echo "⚙️  Advanced Options:"
+echo "Advanced Options:"
 echo ""
 echo "4. Custom JPEG quality:"
 echo "   cargo run -- -i photo.jpg -o compressed.jpg -w 800 -q 60"
@@ -38,14 +38,14 @@ echo "   cargo run -- -i photo.jpg -o medium.jpg -w 800 -f triangle   # Balanced
 echo "   cargo run -- -i photo.jpg -o best.jpg -w 800 -f lanczos3     # Best quality"
 echo ""
 
-echo "🏷️  Watermarking:"
+echo "Watermarking:"
 echo ""
 echo "7. Add watermarks:"
 echo "   cargo run -- -i photo.jpg -o branded.jpg -w 800 \\"
 echo "     --watermark '© 2025 My Brand' --watermark-position bottom-right"
 echo ""
 
-echo "📁 Batch Processing:"
+echo "Batch Processing:"
 echo ""
 echo "8. Process directory with progress:"
 echo "   cargo run -- -i ./photos/ -o ./resized/ -w 1200 --progress"
@@ -55,7 +55,7 @@ echo "   cargo run -- -i ./photos/ -o ./optimized/ -w 800 \\"
 echo "     --recursive --optimize-png --preserve-metadata --progress"
 echo ""
 
-echo "🚀 Professional Workflows:"
+echo "Professional Workflows:"
 echo ""
 echo "10. Photography workflow:"
 echo "    cargo run -- -i ./raw/ -o ./web/ -w 2048 -q 90 \\"
@@ -69,7 +69,7 @@ echo "12. Social media optimization:"
 echo "    cargo run -- -i ./content/ -o ./instagram/ -w 1080 -H 1080 --exact -q 90"
 echo ""
 
-echo "❌ Error Handling Examples:"
+echo "Error Handling Examples:"
 echo ""
 echo "13. Missing file:"
 echo "    cargo run -- -i nonexistent.jpg -o output.jpg -w 800"
@@ -81,13 +81,13 @@ echo "15. Invalid quality:"
 echo "    cargo run -- -i input.jpg -o output.jpg -w 800 -q 150"
 echo ""
 
-echo "🔧 Using the compiled binary:"
+echo "Using the compiled binary:"
 echo ""
 echo "16. Direct binary usage:"
 echo "    ./target/release/imgresizer -i input.jpg -o output.jpg -w 800"
 echo ""
 
-echo "📖 For more information, run:"
+echo "For more information, run:"
 echo "   cargo run -- --help"
 echo ""
 echo "Or check the comprehensive README.md for detailed documentation."
