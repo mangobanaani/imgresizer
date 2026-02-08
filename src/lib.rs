@@ -206,7 +206,12 @@ pub fn validate_args(args: &Args) -> Result<()> {
 
 /// Determine output format from file extension
 pub fn get_output_format(path: &Path) -> Result<ImageOutputFormat> {
-    match path.extension().and_then(|ext| ext.to_str()) {
+    match path
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .map(|ext| ext.to_lowercase())
+        .as_deref()
+    {
         Some("png") => Ok(ImageOutputFormat::Png),
         Some("gif") => Ok(ImageOutputFormat::Gif),
         Some("bmp") => Ok(ImageOutputFormat::Bmp),
@@ -223,7 +228,10 @@ pub fn get_output_format(path: &Path) -> Result<ImageOutputFormat> {
 /// Check if a file extension is supported
 pub fn is_supported_format(path: &Path) -> bool {
     matches!(
-        path.extension().and_then(|ext| ext.to_str()),
+        path.extension()
+            .and_then(|ext| ext.to_str())
+            .map(|ext| ext.to_lowercase())
+            .as_deref(),
         Some("jpg")
             | Some("jpeg")
             | Some("png")
@@ -383,10 +391,8 @@ pub fn process_image(input_path: &Path, output_path: &Path, args: &Args) -> Resu
     let output_format = get_output_format(output_path)?;
 
     match output_format {
-        ImageOutputFormat::Jpeg(mut quality) => {
-            if args.quality != 85 {
-                quality = args.quality;
-            }
+        ImageOutputFormat::Jpeg(_) => {
+            let quality = args.quality;
             let mut output_file = fs::File::create(output_path)?;
             let rgb_img = img.to_rgb8();
             let mut encoder =
@@ -409,9 +415,31 @@ pub fn process_image(input_path: &Path, output_path: &Path, args: &Args) -> Resu
             // Optimize PNG if requested
             if args.optimize_png {
                 let options = oxipng::Options::from_preset(6);
-                if let Ok(data) = fs::read(output_path) {
-                    if let Ok(optimized) = oxipng::optimize_from_memory(&data, &options) {
-                        let _ = fs::write(output_path, optimized);
+                match fs::read(output_path) {
+                    Ok(data) => match oxipng::optimize_from_memory(&data, &options) {
+                        Ok(optimized) => {
+                            fs::write(output_path, optimized).map_err(|e| {
+                                ImageResizerError::IoError(format!(
+                                    "Failed to write optimized PNG '{}': {}",
+                                    output_path.display(),
+                                    e
+                                ))
+                            })?;
+                        }
+                        Err(e) => {
+                            eprintln!(
+                                "Warning: PNG optimization failed for '{}': {}",
+                                output_path.display(),
+                                e
+                            );
+                        }
+                    },
+                    Err(e) => {
+                        eprintln!(
+                            "Warning: Failed to read PNG for optimization '{}': {}",
+                            output_path.display(),
+                            e
+                        );
                     }
                 }
             }
@@ -468,11 +496,24 @@ pub fn get_image_files(dir: &Path, recursive: bool) -> Result<Vec<PathBuf>> {
 
 /// Process multiple images (batch processing)
 pub fn process_batch(args: &Args) -> Result<()> {
-    let input_files = if args.input.is_dir() {
+    let is_input_dir = args.input.is_dir();
+
+    let input_files = if is_input_dir {
         get_image_files(&args.input, args.recursive)?
     } else {
         vec![args.input.clone()]
     };
+
+    // Create output directory upfront when processing multiple files
+    if is_input_dir && input_files.len() > 1 && !args.output.exists() {
+        fs::create_dir_all(&args.output).map_err(|e| {
+            ImageResizerError::IoError(format!(
+                "Failed to create output directory '{}': {}",
+                args.output.display(),
+                e
+            ))
+        })?;
+    }
 
     if input_files.is_empty() {
         return Err(ImageResizerError::ProcessingError(
@@ -499,8 +540,12 @@ pub fn process_batch(args: &Args) -> Result<()> {
     let results: Vec<Result<()>> = input_files
         .par_iter()
         .map(|input_file| {
-            let output_path = if args.output.is_dir() {
-                args.output.join(input_file.file_name().unwrap())
+            let output_path = if args.output.is_dir() || (is_input_dir && input_files.len() > 1) {
+                // Preserve relative path structure for recursive processing
+                let relative = input_file
+                    .strip_prefix(&args.input)
+                    .unwrap_or(input_file);
+                args.output.join(relative)
             } else if input_files.len() == 1 {
                 args.output.clone()
             } else {
@@ -512,16 +557,14 @@ pub fn process_batch(args: &Args) -> Result<()> {
             let result = process_image(input_file, &output_path, args);
 
             if let Some(ref pb) = progress_bar {
+                let name = input_file
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| input_file.display().to_string());
                 if result.is_ok() {
-                    pb.set_message(format!(
-                        "Processed: {}",
-                        input_file.file_name().unwrap().to_string_lossy()
-                    ));
+                    pb.set_message(format!("Processed: {}", name));
                 } else {
-                    pb.set_message(format!(
-                        "Failed: {}",
-                        input_file.file_name().unwrap().to_string_lossy()
-                    ));
+                    pb.set_message(format!("Failed: {}", name));
                 }
                 pb.inc(1);
             }
@@ -558,6 +601,10 @@ pub fn process_batch(args: &Args) -> Result<()> {
 pub fn run(args: Args) -> Result<()> {
     // Validate arguments
     validate_args(&args)?;
+
+    if args.preserve_metadata {
+        eprintln!("Warning: --preserve-metadata is not yet implemented, EXIF data will not be preserved");
+    }
 
     // Process the image(s)
     process_batch(&args)?;
